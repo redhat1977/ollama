@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"hash/maphash"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -97,15 +98,13 @@ func (c *ImageContext) EmbedSize(llamaContext *llama.Context) int {
 }
 
 func (c *ImageContext) NeedCrossAttention(inputs ...input) bool {
-	if c != nil && c.mllama != nil {
-		for _, input := range inputs {
-			if input.embed != nil {
-				return true
-			}
-		}
+	if c == nil || c.mllama == nil {
+		return false
 	}
 
-	return false
+	return slices.ContainsFunc(inputs, func(input input) bool {
+		return input.embed != nil
+	})
 }
 
 type imageCache struct {
