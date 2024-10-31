@@ -96,6 +96,18 @@ func (c *ImageContext) EmbedSize(llamaContext *llama.Context) int {
 	}
 }
 
+func (c *ImageContext) NeedCrossAttention(inputs ...input) bool {
+	if c != nil && c.mllama != nil {
+		for _, input := range inputs {
+			if input.embed != nil {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
 type imageCache struct {
 	key      uint64
 	val      [][]float32
